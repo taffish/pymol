@@ -1,40 +1,113 @@
-# taf-pymol
+# Open-Source PyMOL
 
-TAFFISH wrapper for [Open-Source PyMOL](https://github.com/schrodinger/pymol-open-source),
-the open-source molecular visualization foundation of PyMOL.
+Open-Source PyMOL displays molecular structures interactively and renders images from scripts.
 
-This app packages Open-Source PyMOL `3.1.0`. It supports two usage modes:
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-```text
-CLI/headless mode  default, reproducible scripts and image rendering
-GUI mode           optional browser GUI through Xvfb, x11vnc, and noVNC
-```
+**TAFFISH Tool** · `pymol` · `3.1.0-r1` · [Upstream](https://pymol.org/#opensource) · [TAFFISH Hub](https://taffish.github.io/en/apps/pymol/3.1.0-r1/)
 
-The default wrapper starts PyMOL in command-line mode with `-c`. Browser GUI
-startup is provided by the in-container helper `pymol-gui`.
+**[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Graphical Interface](#graphical-interface) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
 ## Installation
 
-Install from the public TAFFISH Hub index:
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
+
+Container platforms: `linux/amd64`, `linux/arm64`.
 
 ```sh
 taf update
-taf install pymol
-```
-
-Install the exact release:
-
-```sh
 taf install pymol 3.1.0-r1
 ```
 
-For local testing before publication:
+## Quick Start
+
+Use Docker on a trusted host with port `5801` free. No structure file is required to launch. The default session has no VNC password, so keep it on loopback.
 
 ```sh
-taf install --from .
+(
+  export TAFFISH_CONTAINER_BACKEND=docker
+  export TAFFISH_DOCKER_RUN_ARGS="-p 127.0.0.1:5801:5801"
+  taf-pymol-v3.1.0-r1 pymol-gui
+)
 ```
 
-## GUI Mode
+Open the noVNC URL printed at startup to see the PyMOL desktop.
+
+## Usage
+
+Use `pymol-gui` for interactive work or `pymol -cq render.pml` to run a rendering script without a display.
+
+### CLI And Headless Mode
+
+Use CLI/headless mode for reproducible command-line work, scripts, and
+rendering. The default wrapper runs upstream PyMOL with `-c` so it does not try
+to connect to a desktop display.
+
+Show TAFFISH wrapper help and version:
+
+```sh
+taf-pymol --help
+taf-pymol --version
+```
+
+Pass option-leading arguments to the default upstream `pymol -c` command with
+`--`:
+
+```sh
+taf-pymol -- -h
+taf-pymol -- -q render.pml
+taf-pymol -- model.pdb
+```
+
+Because this app uses TAFFISH command mode, the first non-option argument is an
+executable inside the same container. Call `pymol` explicitly when you want the
+upstream command name to be visible:
+
+```sh
+taf-pymol pymol -c -h
+taf-pymol pymol -cq render.pml
+taf-pymol pymol -c model.pdb
+```
+
+A tiny `render.pml` might look like:
+
+```pml
+load model.pdb
+show cartoon
+color cyan
+png model.png, width=1200, height=900, ray=1
+quit
+```
+
+Files in the current working directory are available through TAFFISH's normal
+container mount behavior.
+
+### Included Functionality
+
+The container includes:
+
+```text
+pymol                 Open-Source PyMOL command
+pymol-gui             TAFFISH helper for Xvfb + x11vnc + noVNC GUI startup
+Python runtime         PyMOL Python package, Pmw, PyQt5, NumPy, mmtf
+GUI/runtime stack      Xvfb, Openbox, x11vnc, websockify, noVNC
+Movie export           ffmpeg for PyMOL movie export to formats such as MP4, WebM, MOV, and GIF
+OpenGL/runtime libs    GLEW, GLUT, Mesa software OpenGL, freetype, libpng, XML, netCDF
+```
+
+### TAFFISH help
+
+```sh
+taf-pymol-v3.1.0-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/pymol/3.1.0-r1/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Graphical Interface
+
+Open a structure such as `model.pdb` in the desktop to inspect it. For a remote session, forward port `5801` over SSH and open the local URL.
+
+### GUI Mode
 
 Use GUI mode when you want to inspect or manipulate molecules interactively in
 a browser. Map the noVNC port, then run `pymol-gui`.
@@ -96,65 +169,58 @@ password when bound only to localhost; use `--password` for exposed or shared
 access. Apptainer can run command-line/headless PyMOL, but browser GUI
 forwarding is site-dependent because noVNC requires a long-running HTTP port.
 
-## CLI And Headless Mode
+## Inputs and Outputs
 
-Use CLI/headless mode for reproducible command-line work, scripts, and
-rendering. The default wrapper runs upstream PyMOL with `-c` so it does not try
-to connect to a desktop display.
+The rendering example reads a PDB structure and writes a PNG image. Files in the working directory are visible inside the container. Movie export supports MP4, WebM, MOV and GIF.
 
-Show TAFFISH wrapper help and version:
+## Technical Details
 
-```sh
-taf-pymol --help
-taf-pymol --version
-```
+Release: [v3.1.0-r1](https://github.com/taffish/pymol/tree/v3.1.0-r1) · [Package manifest](https://github.com/taffish/pymol/blob/a464d65bb51ac8b9fce33954bc7b29e6474e8b8e/taffish.toml) · Image: `ghcr.io/taffish/pymol:3.1.0-r1`
 
-Pass option-leading arguments to the default upstream `pymol -c` command with
-`--`:
+<details>
+<summary>Package overview</summary>
 
-```sh
-taf-pymol -- -h
-taf-pymol -- -q render.pml
-taf-pymol -- model.pdb
-```
+TAFFISH wrapper for [Open-Source PyMOL](https://github.com/schrodinger/pymol-open-source),
+the open-source molecular visualization foundation of PyMOL.
 
-Because this app uses TAFFISH command mode, the first non-option argument is an
-executable inside the same container. Call `pymol` explicitly when you want the
-upstream command name to be visible:
-
-```sh
-taf-pymol pymol -c -h
-taf-pymol pymol -cq render.pml
-taf-pymol pymol -c model.pdb
-```
-
-A tiny `render.pml` might look like:
-
-```pml
-load model.pdb
-show cartoon
-color cyan
-png model.png, width=1200, height=900, ray=1
-quit
-```
-
-Files in the current working directory are available through TAFFISH's normal
-container mount behavior.
-
-## Included Functionality
-
-The container includes:
+This app packages Open-Source PyMOL `3.1.0`. It supports two usage modes:
 
 ```text
-pymol                 Open-Source PyMOL command
-pymol-gui             TAFFISH helper for Xvfb + x11vnc + noVNC GUI startup
-Python runtime         PyMOL Python package, Pmw, PyQt5, NumPy, mmtf
-GUI/runtime stack      Xvfb, Openbox, x11vnc, websockify, noVNC
-Movie export           ffmpeg for PyMOL movie export to formats such as MP4, WebM, MOV, and GIF
-OpenGL/runtime libs    GLEW, GLUT, Mesa software OpenGL, freetype, libpng, XML, netCDF
+CLI/headless mode  default, reproducible scripts and image rendering
+GUI mode           optional browser GUI through Xvfb, x11vnc, and noVNC
 ```
 
-## Boundaries
+The default wrapper starts PyMOL in command-line mode with `-c`. Browser GUI
+startup is provided by the in-container helper `pymol-gui`.
+
+</details>
+
+<details>
+<summary>Installation notes and alternatives</summary>
+
+Install from the public TAFFISH Hub index:
+
+```sh
+taf update
+taf install pymol
+```
+
+Install the exact release:
+
+```sh
+taf install pymol 3.1.0-r1
+```
+
+To test a local source checkout instead:
+
+```sh
+taf install --from .
+```
+
+</details>
+
+<details>
+<summary>Boundaries</summary>
 
 This app packages Open-Source PyMOL, not Schrodinger's commercial Incentive
 PyMOL distribution. Licensing, plugin availability, bundled content, and
@@ -173,7 +239,10 @@ not included because `ffmpeg` is the primary modern encoder path.
 The GUI helper starts multiple child processes. Docker/Podman runs use `--init`
 from the TAFFISH app tag so Ctrl-C and process cleanup behave more predictably.
 
-## Package
+</details>
+
+<details>
+<summary>Package</summary>
 
 ```text
 name: pymol
@@ -183,7 +252,10 @@ kind: tool
 image: ghcr.io/taffish/pymol:3.1.0-r1
 ```
 
-## Container
+</details>
+
+<details>
+<summary>Container</summary>
 
 The container is built from `docker/Dockerfile`. It starts from
 `debian:12-slim`, downloads the official Open-Source PyMOL `v3.1.0` source
@@ -213,7 +285,15 @@ headless rendering, ffmpeg availability for movie export, and noVNC startup.
 They do not replace visual inspection of complex molecular scenes or scientific
 validation of rendered structures.
 
-## Upstream
+</details>
+
+## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: BSD-like.
+
+### Upstream
 
 - Homepage: <https://pymol.org/#opensource>
 - Source: <https://github.com/schrodinger/pymol-open-source>
@@ -222,3 +302,7 @@ validation of rendered structures.
 - License: BSD-like Open-Source PyMOL license
 - Bundled GUI helper license: noVNC is primarily MPL-2.0
 - Citation: The PyMOL Molecular Graphics System, Version 3.1.0, Schrodinger, LLC.
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
