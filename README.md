@@ -8,6 +8,10 @@ Open-Source PyMOL displays molecular structures interactively and renders images
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Graphical Interface](#graphical-interface) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+**Open-source PyMOL 3.1.0** defaults to `pymol -c` for scripts without a display. Choose `pymol-gui` after the launcher for the interactive desktop in a browser. The desktop needs a reachable port. The image also provides `python` and `python3` for the PyMOL API and `ffmpeg` for movie export.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
