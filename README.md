@@ -2,9 +2,14 @@
 
 Open-Source PyMOL displays molecular structures interactively and renders images from scripts.
 
-> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+Open-Source PyMOL is developed by the [Open-Source PyMOL project](https://pymol.org/#opensource). [TAFFISH](https://taffish.com) maintains this package and its container images.
 
-**TAFFISH Tool** · `pymol` · `3.1.0-r1` · [Upstream](https://pymol.org/#opensource) · [TAFFISH Hub](https://taffish.github.io/en/apps/pymol/3.1.0-r1/)
+> If you find TAFFISH useful in your research, please [cite our paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `pymol` · `3.1.0-r1`
+
+📖 **Usage guide** — See how to install and use this version on [TAFFISH Hub](https://taffish.github.io/en/apps/pymol/3.1.0-r1/).\
+📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/pymol) and [GHCR](https://github.com/taffish/pymol/pkgs/container/pymol).
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Graphical Interface](#graphical-interface) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
